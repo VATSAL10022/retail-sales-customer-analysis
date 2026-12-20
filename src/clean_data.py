@@ -27,6 +27,31 @@ def load_raw(path: Path) -> pd.DataFrame:
     })
 
 
+def reversed_purchases(df: pd.DataFrame, is_cancel: pd.Series) -> pd.Series:
+    """Flag purchase rows that a cancellation later reversed.
+
+    A cancellation (e.g. C581484, -80,995 units) only removes the sale if we also
+    drop the original purchase (581483, +80,995 units). Each cancellation is matched
+    one-to-one with the most recent earlier purchase by the same customer, of the
+    same product and the same quantity.
+    """
+    key = ["customer_id", "stock_code", "abs_qty"]
+    base = df.assign(abs_qty=df["quantity"].abs())
+    cancels = base[is_cancel & base["customer_id"].notna() & (base["quantity"] < 0)]
+    buys = base[~is_cancel & base["customer_id"].notna() & (base["quantity"] > 0)]
+
+    cancels = cancels.sort_values("invoice_date", ascending=False)
+    buys = buys.sort_values("invoice_date", ascending=False)
+    cancels = cancels.assign(n=cancels.groupby(key).cumcount())
+    buys = buys.assign(n=buys.groupby(key).cumcount())
+
+    matched = buys.reset_index().merge(
+        cancels[key + ["n", "invoice_date"]], on=key + ["n"], suffixes=("", "_cancel")
+    )
+    matched = matched[matched["invoice_date"] <= matched["invoice_date_cancel"]]
+    return df.index.isin(matched["index"])
+
+
 def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[tuple[str, int]]]:
     """Apply each rule in order and record how many rows it removed."""
     log = [("Raw rows", len(df))]
@@ -40,7 +65,9 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[tuple[str, int]]]:
     df = df.drop_duplicates()
     log.append(("Exact duplicate rows removed (incl. overlap between sheets)", log[0][1] - len(df)))
 
-    step("Cancelled invoices (invoice starts with 'C')", ~df["invoice"].str.startswith("C"))
+    is_cancel = df["invoice"].str.startswith("C")
+    step("Purchases later reversed by a cancellation", ~reversed_purchases(df, is_cancel))
+    step("Cancellation rows (invoice starts with 'C')", ~df["invoice"].str.startswith("C"))
     step("Non-positive quantity (returns/adjustments)", df["quantity"] > 0)
     step("Non-positive price", df["unit_price"] > 0)
     # Real products have codes starting with 5 digits; POST, DOT, M, BANK CHARGES etc. are fees.
