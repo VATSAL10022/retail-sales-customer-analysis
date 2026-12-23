@@ -1,22 +1,22 @@
-# 🛒 Retail Sales & Customer Analysis
+# Retail Sales & Customer Analysis
 
 End-to-end analysis of **~1 million transactions** from a UK online gift retailer (Dec 2009 – Dec 2011). The data is cleaned in Python, 9 business questions are answered in **SQL**, customers are segmented with **RFM** and tracked with **cohort retention**, and the findings are presented in a 3-page **Power BI** dashboard with business recommendations.
 
 ![Sales overview](images/01_sales_overview.png)
 
-## 📌 Headline numbers
+## Headline numbers
 | Revenue | Orders | Customers | Avg order value | Revenue per customer |
 |---|---|---|---|---|
 | **£16.56M** | **36,414** | **5,839** | **£454.83** | **£2,836** |
 
-## 🎯 Business problem
+## Business problem
 The retailer's management wants to know:
 1. How is revenue trending, and how seasonal is the business?
 2. Which products and countries drive revenue?
 3. Who are the most valuable customers, and who is about to churn?
 4. How well does the business keep customers after their first order?
 
-## 📦 Data
+## Data
 - **Source:** [UCI Machine Learning Repository: Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) (CC BY 4.0)
 - **Raw size:** ~1.07M rows, 8 columns (invoice, product, quantity, date, price, customer, country)
 - **Cleaning** (`src/clean_data.py`) removes:
@@ -28,7 +28,7 @@ The retailer's management wants to know:
 
   This leaves **771,751 clean rows**. Every removal is logged in [`outputs/data_quality_report.md`](outputs/data_quality_report.md).
 
-## 🛠️ Approach
+## Approach
 | Step | What | File |
 |---|---|---|
 | 1 | Download raw data | `src/download_data.py` |
@@ -37,7 +37,7 @@ The retailer's management wants to know:
 | 4 | Export results for the dashboard | `src/run_sql.py` → `outputs/*.csv` |
 | 5 | Build a 3-page Power BI dashboard | `dashboard/retail_dashboard.pbix` |
 
-## 💡 Key insights
+## Key insights
 1. **Seasonality and flat growth**
    - Revenue peaks every **November** at about **£1.13M**, roughly **1.7×** the average month. This is driven by Q4 gift buying.
    - Year-on-year revenue is flat: **£8.20M** (Dec 2009–Nov 2010) vs **£8.02M** (Dec 2010–Nov 2011), which is **-2.2%**.
@@ -61,7 +61,7 @@ The retailer's management wants to know:
    - **79%** of orders arrive between 10am and 4pm on weekdays, Thursday is the biggest day, and Saturday is almost empty.
    - This points to **B2B/wholesale** buyers rather than consumers.
 
-## ✅ Recommendations
+## Recommendations
 1. **Win back At Risk customers**
    - Run a personalised win-back email and offer for the 814 At Risk customers.
    - Winning back just 10% would add about **£79K a year**.
@@ -79,7 +79,7 @@ The retailer's management wants to know:
    - Send emails and promotions on weekday mornings, when wholesale buyers place orders.
    - Grow the high-value international wholesale accounts beyond the UK.
 
-## 📊 Dashboard
+## Dashboard
 | Page | Shows |
 |---|---|
 | Sales overview | KPI cards, monthly revenue trend, top 10 products, top 5 countries |
@@ -94,7 +94,7 @@ The retailer's management wants to know:
 
 </details>
 
-## ▶️ How to run
+## How to run
 ```bash
 pip install -r requirements.txt
 python src/download_data.py     # ~45 MB download
@@ -103,5 +103,5 @@ python src/run_sql.py           # runs all SQL, writes outputs/*.csv
 ```
 Then open `dashboard/retail_dashboard.pbix` in Power BI Desktop. If your folder is different, update the CSV paths in **Transform data → Data source settings**, then click **Refresh**.
 
-## 🧰 Tools
+## Tools
 Python (Pandas) · SQL (SQLite: CTEs, window functions) · Power BI (DAX, conditional formatting) · Git/GitHub
